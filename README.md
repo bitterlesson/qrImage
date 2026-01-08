@@ -1,4 +1,170 @@
-# Drama Script to DOCX Converter
+# 개인용 유틸리티 모음
+
+이 저장소는 두 가지 유용한 개인용 도구를 포함하고 있습니다:
+1. **KVCA 채용공고 알림** - KVCA 채용게시판 신규 공고 이메일 알림
+2. **드라마 스크립트 변환기** - 미국 드라마 스크립트를 영어 공부용 Word 문서로 변환
+
+---
+
+# 📧 KVCA 채용공고 알림 (Job Posting Notifier)
+
+한국벤처캐피탈협회(KVCA) 채용게시판을 자동으로 모니터링하여 신규 채용공고가 올라올 때마다 이메일로 알려주는 도구입니다.
+
+## 주요 기능
+
+- 🔍 KVCA 채용게시판 자동 스크래핑
+- 📧 신규 공고 발견 시 이메일 알림 발송
+- 💾 이전 공고 자동 추적 (중복 알림 방지)
+- ⏰ 주기적 자동 체크 (설정 가능)
+- 📊 알림 히스토리 저장
+- 🎨 깔끔한 HTML 이메일 템플릿
+
+## 설치 방법
+
+### 1. 필요한 라이브러리 설치
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. 이메일 설정
+
+`.env.example` 파일을 `.env`로 복사하고 본인의 이메일 정보를 입력하세요:
+
+```bash
+cp .env.example .env
+```
+
+`.env` 파일을 편집:
+
+```ini
+# Gmail 사용 예시
+SMTP_SERVER=smtp.gmail.com
+SMTP_PORT=587
+SENDER_EMAIL=your-email@gmail.com
+SENDER_PASSWORD=your-app-password
+RECIPIENT_EMAIL=your-email@gmail.com
+USE_TLS=true
+CHECK_INTERVAL_MINUTES=60
+```
+
+#### Gmail 앱 비밀번호 생성 방법:
+
+1. Google 계정 설정 > 보안
+2. 2단계 인증 활성화
+3. "앱 비밀번호" 생성 (메일 선택)
+4. 생성된 16자리 비밀번호를 `SENDER_PASSWORD`에 입력
+
+#### 다른 이메일 서비스:
+
+- **Naver**: `smtp.naver.com`, 포트 587
+- **Outlook/Hotmail**: `smtp-mail.outlook.com`, 포트 587
+
+## 사용 방법
+
+### 일회성 실행 (테스트)
+
+```bash
+python3 job_notifier.py --once
+```
+
+### 이메일 연결 테스트
+
+```bash
+python3 job_notifier.py --test-email
+```
+
+### 스케줄러로 지속 실행
+
+```bash
+python3 job_notifier.py
+```
+
+프로그램이 실행되면 설정된 주기(기본 60분)마다 자동으로 채용 공고를 확인합니다.
+
+### 백그라운드 실행 (Linux/Mac)
+
+```bash
+nohup python3 job_notifier.py > output.log 2>&1 &
+```
+
+종료하려면:
+```bash
+ps aux | grep job_notifier.py
+kill [PID]
+```
+
+### systemd 서비스로 실행 (Linux)
+
+1. 서비스 파일 생성:
+
+```bash
+sudo nano /etc/systemd/system/kvca-notifier.service
+```
+
+2. 다음 내용 입력:
+
+```ini
+[Unit]
+Description=KVCA Job Posting Notifier
+After=network.target
+
+[Service]
+Type=simple
+User=your-username
+WorkingDirectory=/path/to/qrImage
+ExecStart=/usr/bin/python3 /path/to/qrImage/job_notifier.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+3. 서비스 활성화:
+
+```bash
+sudo systemctl enable kvca-notifier
+sudo systemctl start kvca-notifier
+sudo systemctl status kvca-notifier
+```
+
+## 파일 구조
+
+```
+qrImage/
+├── job_notifier.py          # 메인 애플리케이션
+├── kvca_scraper.py          # 웹 스크래핑 모듈
+├── storage.py               # 데이터 저장 모듈
+├── email_notifier.py        # 이메일 발송 모듈
+├── .env                     # 설정 파일 (직접 생성)
+├── .env.example             # 설정 파일 템플릿
+├── seen_postings.json       # 확인한 공고 기록 (자동 생성)
+└── job_notifier.log         # 로그 파일 (자동 생성)
+```
+
+## 로그 확인
+
+```bash
+tail -f job_notifier.log
+```
+
+## 문제 해결
+
+### 403 에러가 발생하는 경우
+웹사이트에서 요청을 차단할 수 있습니다. `CHECK_INTERVAL_MINUTES`를 60 이상으로 설정하세요.
+
+### 이메일이 발송되지 않는 경우
+- 이메일 설정이 올바른지 확인
+- `--test-email` 옵션으로 연결 테스트
+- Gmail의 경우 앱 비밀번호를 사용하고 있는지 확인
+- 방화벽이 SMTP 포트를 차단하지 않는지 확인
+
+### 중복 알림이 오는 경우
+`seen_postings.json` 파일을 삭제하고 다시 시작하세요.
+
+---
+
+# 📝 Drama Script to DOCX Converter
 
 미국 드라마 스크립트(txt 파일)를 영어 공부에 최적화된 형태로 편집하고 Word(docx) 포맷으로 변환하는 도구입니다.
 
